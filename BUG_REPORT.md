@@ -12,7 +12,7 @@ Status legend:
 
 ## Bug 1 — Pagination is off by one page (1-indexed API treated as 0-indexed)
 
-**Status:** DISCOVERED → (to be FIXED on Day 2 Part B)
+**Status:** FIXED (Day 2 Part B)
 
 **Location:** `src/services/taskService.js`, `getPaginated()`
 
@@ -54,8 +54,10 @@ const offset = (page - 1) * limit;
 Check: `(1-1)*2 = 0` → `slice(0,2)` → first two tasks. Page 2 → `(2-1)*2 = 2`
 → `slice(2,4)` → third task. Correct.
 
-**This is the bug we fix for Day 2 Part B** — small, clearly wrong, and with an
-unambiguous correct answer.
+**Fix applied:** changed `offset` to `(page - 1) * limit` in `getPaginated()`.
+The page-1 unit test (which already asserted the correct behavior) now passes,
+the page-2 test was updated to assert the remaining task, and the route-level
+pagination test now asserts the first two tasks. Full suite is green.
 
 ---
 
