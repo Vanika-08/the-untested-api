@@ -183,9 +183,7 @@ describe("Tasks API", () => {
     expect(res.body.overdue).toBe(1);
   });
 
-  test("GET /tasks?page=1&limit=2 returns an array", async () => {
-    // Pagination has a known bug, so we only assert the route responds with
-    // an array here. Tightened after the Day 2 fix.
+  test("GET /tasks?page=1&limit=2 returns the first two tasks", async () => {
     await request(app).post("/tasks").send({ title: "1" });
     await request(app).post("/tasks").send({ title: "2" });
     await request(app).post("/tasks").send({ title: "3" });
@@ -193,7 +191,9 @@ describe("Tasks API", () => {
     const res = await request(app).get("/tasks?page=1&limit=2");
 
     expect(res.status).toBe(200);
-    expect(Array.isArray(res.body)).toBe(true);
+    expect(res.body).toHaveLength(2);
+    expect(res.body[0].title).toBe("1");
+    expect(res.body[1].title).toBe("2");
   });
 
   test("POST /tasks rejects invalid priority and invalid dueDate", async () => {

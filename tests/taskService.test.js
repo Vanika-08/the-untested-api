@@ -152,13 +152,14 @@ describe("taskService — query & lifecycle", () => {
     expect(taskService.completeTask("nope")).toBeNull();
   });
 
-  test("getPaginated() page 2 currently returns empty (documents the bug)", () => {
-    // With offset = page * limit, page 2 (limit 2) skips too far and returns [].
-    // A correct 1-indexed pager would return the 3rd task here.
+  test("getPaginated() page 2 returns the remaining tasks", () => {
     taskService.create({ title: "1" });
     taskService.create({ title: "2" });
-    taskService.create({ title: "3" });
+    const t3 = taskService.create({ title: "3" });
 
-    expect(taskService.getPaginated(2, 2)).toHaveLength(0);
+    const pageTwo = taskService.getPaginated(2, 2);
+
+    expect(pageTwo).toHaveLength(1);
+    expect(pageTwo[0].id).toBe(t3.id);
   });
 });
