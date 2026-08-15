@@ -3,6 +3,13 @@
 Solution for the "Untested API" take-home. This covers the tests, a bug report,
 one bug fix, and a new `PATCH /tasks/:id/assign` feature.
 
+**Live API:** https://the-untested-api-2j7q.onrender.com
+
+> Hosted on Render's free tier, which spins the service down after ~15 minutes
+> of inactivity. The first request after idle may take up to ~50 seconds to wake
+> the server; subsequent requests are fast. Visiting the root URL (`/`) returns a
+> small health-check JSON so you can confirm the service is up.
+
 See [BUG_REPORT.md](./BUG_REPORT.md) for the full bug write-ups.
 
 ## Setup
