@@ -207,4 +207,75 @@ describe("Tasks API", () => {
       .send({ title: "x", dueDate: "not-a-date" });
     expect(badDate.status).toBe(400);
   });
+
+  test("PATCH /tasks/:id/assign sets the assignee and returns the task", async () => {
+    const created = await request(app)
+      .post("/tasks")
+      .send({ title: "review PR" });
+    const id = created.body.id;
+
+    const res = await request(app)
+      .patch(`/tasks/${id}/assign`)
+      .send({ assignee: "Vanika" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.id).toBe(id);
+    expect(res.body.assignee).toBe("Vanika");
+  });
+
+  test("PATCH /tasks/:id/assign returns 404 for an unknown id", async () => {
+    const res = await request(app)
+      .patch("/tasks/does-not-exist/assign")
+      .send({ assignee: "Vanika" });
+
+    expect(res.status).toBe(404);
+  });
+
+  test("PATCH /tasks/:id/assign returns 400 when assignee is empty", async () => {
+    const created = await request(app).post("/tasks").send({ title: "task" });
+    const id = created.body.id;
+
+    const res = await request(app)
+      .patch(`/tasks/${id}/assign`)
+      .send({ assignee: "" });
+
+    expect(res.status).toBe(400);
+    expect(res.body).toHaveProperty("error");
+  });
+
+  test("PATCH /tasks/:id/assign returns 400 when assignee is missing or not a string", async () => {
+    const created = await request(app).post("/tasks").send({ title: "task" });
+    const id = created.body.id;
+
+    const noBody = await request(app).patch(`/tasks/${id}/assign`).send({});
+    expect(noBody.status).toBe(400);
+
+    const notString = await request(app)
+      .patch(`/tasks/${id}/assign`)
+      .send({ assignee: 123 });
+    expect(notString.status).toBe(400);
+  });
+
+  test("PATCH /tasks/:id/assign allows reassignment to a new person", async () => {
+    const created = await request(app).post("/tasks").send({ title: "task" });
+    const id = created.body.id;
+
+    await request(app).patch(`/tasks/${id}/assign`).send({ assignee: "Alice" });
+    const res = await request(app)
+      .patch(`/tasks/${id}/assign`)
+      .send({ assignee: "Bob" });
+
+    expect(res.status).toBe(200);
+    expect(res.body.assignee).toBe("Bob");
+  });
+
+  test("assign() sets the assignee, or returns null for unknown id", () => {
+    const created = taskService.create({ title: "task" });
+
+    const updated = taskService.assign(created.id, "Vanika");
+    expect(updated.assignee).toBe("Vanika");
+    expect(taskService.findById(created.id).assignee).toBe("Vanika");
+
+    expect(taskService.assign("nope", "Vanika")).toBeNull();
+  });
 });
